@@ -73,6 +73,7 @@ jobs:
       - name: 镜像试构建（PR 摘要不入 Registry）
         run: |
           set -euo pipefail
+          docker buildx create --name shipmate-pr-builder --driver docker-container --use
           docker buildx build \
             --build-arg APP_ID=student-app \
             --build-arg SOURCE_SHA="${GITHUB_SHA}" \

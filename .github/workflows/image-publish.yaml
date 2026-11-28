@@ -46,6 +46,7 @@ jobs:
       - name: 按精确 sha 构建并导出 docker tar
         run: |
           set -euo pipefail
+          docker buildx create --name shipmate-main-builder --driver docker-container --use
           docker buildx build \
             --build-arg APP_ID=student-app \
             --build-arg SOURCE_SHA="${GITHUB_SHA}" \
