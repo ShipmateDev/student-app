@@ -55,7 +55,7 @@ jobs:
           test -s image-oci.tar
 
       - name: 高危/严重漏洞阻断扫描
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           input: image-oci.tar
           scanners: vuln
@@ -65,7 +65,7 @@ jobs:
           format: table
 
       - name: 生成 SBOM（SPDX JSON）
-        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           input: image-oci.tar
           scanners: vuln
