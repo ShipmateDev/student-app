@@ -54,13 +54,12 @@ jobs:
           failure-threshold: error
 
       - name: 秘密扫描（gitleaks）
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
-        env:
-          # 公开仓无需 license；组织账户需在仓库 secret 中配置 GITLEAKS_LICENSE。
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          config-path: .gitleaks.toml
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo" -w /repo \
+            zricethezav/gitleaks@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 \
+            detect --source . --config .gitleaks.toml --no-banner --redact --exit-code 1
 
       - name: 迁移门禁（expand-only 静态检查）
         run: |
