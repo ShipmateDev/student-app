@@ -1,6 +1,10 @@
 # 构建上下文白名单：仅放行镜像真正需要的源码与迁移目录。
 # 生产秘密（.env、secrets/、*.key、*.age、备份文件、构建产物、CI 配置）一律不得进入镜像层。
 *
+# .shipmate-goproxy 是离线构建用的本地 file:// 模块代理目录（仅模块元数据，不含任何凭据）。
+# 放行位置在下方秘密/备份 denylist 之前，故其内部 *.key、*.env、*_test.go 仍会被再次排除。
+!.shipmate-goproxy
+!.shipmate-goproxy/**
 !cmd/**/*.go
 !internal/**/*.go
 !migrations/*.up.sql
