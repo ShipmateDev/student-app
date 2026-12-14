@@ -26,15 +26,16 @@ ARG TARGETARCH=amd64
 ENV CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH}
 WORKDIR /src
 
-# 先复制模块清单以利用缓存挂载。
-COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod \
-    GOPROXY=${GOPROXY_URL} go mod download
+# 构建上下文以只读 bind 挂载到 /workspace：源码与迁移不再 COPY 进镜像层，
+# go -C /workspace 同时是离线 file:// GOPROXY（.shipmate-goproxy）的唯一解析基准。
+RUN --mount=type=bind,target=/workspace,ro \
+    --mount=type=cache,target=/go/pkg/mod \
+    GOPROXY=${GOPROXY_URL} go -C /workspace mod download
 
-COPY . .
-RUN --mount=type=cache,target=/go/pkg/mod \
+RUN --mount=type=bind,target=/workspace,ro \
+    --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    go build -trimpath \
+    go -C /workspace build -trimpath \
       -ldflags "-s -w \
         -X github.com/shipmate-demo/student-app/internal/version.appID=${APP_ID} \
         -X github.com/shipmate-demo/student-app/internal/version.sourceSHA=${SOURCE_SHA} \
@@ -49,7 +50,7 @@ LABEL org.opencontainers.image.title="student-app" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 COPY --from=build /out/app /app/app
-COPY migrations/ /app/migrations/
+COPY migrations/*.up.sql /app/migrations/
 
 USER 10001:10001
 
